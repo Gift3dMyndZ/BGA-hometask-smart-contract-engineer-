@@ -4,14 +4,19 @@
   "description": "Advanced Node.js blockchain coding assessment — implement src/ until tests pass",
   "main": "src/index.js",
   "scripts": {
-  "start": "node candidate/stub/server.js",
-  "dev": "node src/index.js",
-  "node": "node src/index.js",
+    "start": "node candidate/stub/server.js",
+    "dev": "node src/index.js",
+    "node": "node src/index.js",
     "test": "jest",
     "start:stub": "node candidate/stub/server.js",
     "demo": "node candidate/demo-client-template.js",
     "test:watch": "npm test -- --watch",
-    "test:coverage": "npm test -- --coverage"
+    "test:coverage": "npm test -- --coverage",
+    "test:crypto": "npm test -- tests/unit/crypto",
+    "test:transaction": "npm test -- tests/unit/core/Transaction.test.js tests/unit/core/Transaction*.js",
+    "test:utxo": "npm test -- tests/unit/core/UTXOSet.test.js",
+    "test:wallet": "npm test -- tests/unit/core/Wallet.test.js",
+    "test:smartcontract-role": "npm test -- tests/unit/crypto tests/unit/core/Transaction.test.js tests/unit/core/Transaction*.js tests/unit/core/UTXOSet.test.js tests/unit/core/Wallet.test.js"
   },
   "engines": {
     "node": ">=18.0.0"

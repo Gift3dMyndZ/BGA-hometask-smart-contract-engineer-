@@ -1,18 +1,30 @@
-const { notImplemented } = require('../util/notImplemented');
-/** @see tests/unit/core/Wallet.test.js */
-class Wallet {
-  constructor(keyPair = null) {
-    this.keyPair = keyPair;
-    this.address = null;
-  }
+const { generateKeyPair, publicKeyFingerprint } = require('../crypto/keyPair');
+const { Transaction } = require('./Transaction');
 
-  createTransaction(recipientAddress, amount, utxos) {
-    notImplemented('Wallet.createTransaction');
+class Wallet {
+  constructor() {
+    this.keyPair = generateKeyPair();
+    this.address = publicKeyFingerprint(this.keyPair.publicKey);
   }
 
   getPublicKey() {
-    notImplemented('Wallet.getPublicKey');
+    return this.keyPair.publicKey;
+  }
+
+  createTransaction(recipient, amount, availableUTXOs = []) {
+    const tx = Transaction.create(
+      this.address,
+      recipient,
+      amount,
+      availableUTXOs,
+      this.address
+    );
+
+    tx.sign(this.keyPair.privateKey, this.keyPair.publicKey);
+    return tx;
   }
 }
 
-module.exports = { Wallet };
+module.exports = {
+  Wallet
+};

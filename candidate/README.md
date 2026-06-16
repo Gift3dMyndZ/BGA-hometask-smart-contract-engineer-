@@ -1,3 +1,17 @@
+## Role-Specific Submission (Senior Smart Contract Engineer)
+
+This submission is scoped to the Smart Contract Engineer role-specific path from the repository README by Joshua Wolfe AKA Gift3dMyndZ:
+- Crypto
+- Transaction model
+- UTXO set
+- Wallet
+- Architecture and technical note
+
+### Setup
+
+```bash
+npm install
+
 # Candidate instructions — Senior Web3 Full-Stack (demo mode)
 
 This repository is used as a take-home assessment for the Senior Web3 Full-Stack Engineer role. To make the assignment fair and focused, we support two submission modes:

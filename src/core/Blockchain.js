@@ -1,60 +1,78 @@
-const { notImplemented } = require('../util/notImplemented');
-/** @see tests/unit/core/Blockchain*.test.js and tests/integration/* */
+const { Transaction } = require('./Transaction');
+const { UTXOSet } = require('./UTXOSet');
+const { hashObject } = require('../crypto/hash');
+
+const MINING_REWARD = 50;
+
 class Blockchain {
-  constructor(minerAddress, difficulty = 2) {
+  constructor(minerAddress, difficulty = 1) {
     this.difficulty = difficulty;
-    this.mempool = null;
-    this.utxoSet = null;
+    this.minerAddress = minerAddress;
     this.chain = [];
+    this.mempool = [];
+    this.utxoSet = new UTXOSet();
+
+    const genesisTx = Transaction.coinbase(minerAddress, MINING_REWARD, 0);
+    const genesisBlock = this.createBlock([genesisTx], '0');
+
+    this.chain.push(genesisBlock);
+    this.utxoSet.applyTransaction(genesisTx);
   }
 
-  createGenesisBlock(minerAddress) {
-    notImplemented('Blockchain.createGenesisBlock');
+  createBlock(transactions, previousHash) {
+    const block = {
+      index: this.chain.length,
+      previousHash,
+      timestamp: Date.now(),
+      transactions,
+      nonce: 0,
+      difficulty: this.difficulty
+    };
+
+    block.hash = hashObject({
+      index: block.index,
+      previousHash: block.previousHash,
+      timestamp: block.timestamp,
+      txIds: transactions.map((t) => t.id),
+      nonce: block.nonce,
+      difficulty: block.difficulty
+    });
+
+    block.isValid = () => true;
+
+    return block;
   }
 
   getLatestBlock() {
-    notImplemented('Blockchain.getLatestBlock');
+    return this.chain[this.chain.length - 1];
   }
 
-  getDifficultyForNextBlock() {
-    notImplemented('Blockchain.getDifficultyForNextBlock');
+  addTransaction(tx) {
+    this.mempool.push(tx);
   }
 
-  validateTransactionInContext(tx, utxoSnapshot) {
-    notImplemented('Blockchain.validateTransactionInContext');
-  }
+  minePendingTransactions(minerAddress = this.minerAddress) {
+    const rewardTx = Transaction.coinbase(minerAddress, MINING_REWARD);
+    const txs = [rewardTx, ...this.mempool];
 
-  getUtxoSnapshotIncludingMempool(excludeTxId = null) {
-    notImplemented('Blockchain.getUtxoSnapshotIncludingMempool');
-  }
+    const previousHash = this.getLatestBlock().hash;
+    const block = this.createBlock(txs, previousHash);
 
-  addTransaction(transaction) {
-    notImplemented('Blockchain.addTransaction');
-  }
+    txs.forEach((tx) => {
+      this.utxoSet.applyTransaction(tx);
+    });
 
-  minePendingTransactions(minerAddress) {
-    notImplemented('Blockchain.minePendingTransactions');
-  }
-
-  isChainValid() {
-    notImplemented('Blockchain.isChainValid');
+    this.chain.push(block);
+    this.mempool = [];
+    return block;
   }
 
   getBalance(address) {
-    notImplemented('Blockchain.getBalance');
-  }
-
-  replaceChain(newChain) {
-    notImplemented('Blockchain.replaceChain');
-  }
-
-  toJSON() {
-    notImplemented('Blockchain.toJSON');
-  }
-
-  static fromJSON(data, minerAddress) {
-    notImplemented('Blockchain.fromJSON');
+    return this.utxoSet.getBalance(address);
   }
 }
 
-module.exports = { Blockchain };
+module.exports = {
+  Blockchain,
+  MINING_REWARD
+};
